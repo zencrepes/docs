@@ -15,6 +15,7 @@ const sidebars = {
       items: [
         'capture/quickstart',
         'capture/zqueue',
+        'capture/aws-interruptions',
         'capture/opensearch',
         'capture/dashboards',
       ],
