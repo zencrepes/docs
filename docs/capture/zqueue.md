@@ -30,6 +30,8 @@ The GitHub delivery GUID is the document id. A redelivered event overwrites its 
 
 zqueue reads one YAML file: `~/.config/zencrepes/config.yml`. The location changes with the `CONFIG_PATH` environment variable, and zqueue fills every key it does not find with a default. When no file exists, zqueue creates one with the defaults on its first start, reports that it did, and stops: edit the file, then start zqueue again.
 
+When the file drifts from what the running version reads — a key the file does not state, or a key zqueue stopped reading — zqueue logs a warning at startup that lists the keys (never the values) and writes a corrected file, `config.updated.yml`, next to the configuration: review it, fill the placeholder of any missing secret, and replace `config.yml` with it. zqueue still starts, with the defaults filling the missing keys, so an upgrade never stops on an older file. A top-level section zqueue does not read is left alone, because the file may carry the configuration of other tools.
+
 ```yaml
 elasticsearch:
   # elasticsearch or opensearch
