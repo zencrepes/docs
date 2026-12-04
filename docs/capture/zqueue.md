@@ -8,17 +8,19 @@ sidebar_label: zqueue
 
 ## Endpoints
 
-zqueue exposes 3 webhook endpoints:
+zqueue exposes these webhook endpoints:
 
 - **POST /github/webhook** records GitHub events as they are received, one index per event type (`gh_events_issues`, `gh_events_pull_request`, and so on). Each document carries the raw payload plus a small envelope: event, action, repository, organization, sender, delivery id and receive date.
 - **POST /testing/webhook** records a testing state event into the states, runs and cases indices.
 - **POST /perfs/webhook** records a performance report into the perfs index.
+- **POST /runners/webhook** records the usage summary of one CI job (CPU, memory and disk used, against the capacity of the runner) into the runner usage index, one document per job. [runner-usage.md](https://github.com/zencrepes/zqueue/blob/main/docs/runner-usage.md) of zqueue states the schema.
+- **POST /aws/webhook** records the EC2 reclaim events of AWS (spot interruption warnings and rebalance recommendations), delivered by an EventBridge API destination. [AWS reclaim events](aws-interruptions.md) states the contract.
 
 zqueue does not call GitHub back. What arrives is what is stored.
 
 ## Signatures
 
-Each endpoint verifies the HMAC signature of the delivery, computed over the raw request body. zqueue accepts `x-hub-signature-256` (sha256, preferred) or `x-hub-signature` (sha1). An invalid or missing signature is answered with `401`.
+Each endpoint verifies the HMAC signature of the delivery, computed over the raw request body. zqueue accepts `x-hub-signature-256` (sha256, preferred) or `x-hub-signature` (sha1). An invalid or missing signature is answered with `401`. The `/aws/webhook` endpoint is the exception: EventBridge cannot sign a body, so it sends the secret as is in the `x-api-key` header.
 
 ## Idempotence
 
@@ -53,6 +55,14 @@ github:
 testing:
   webhook:
     secret: PLEASE_CHANGE_ME
+runners:
+  webhook:
+    # Empty by default: an empty secret rejects every runner usage report
+    secret: ''
+aws:
+  webhook:
+    # Empty by default: an empty secret rejects every AWS event
+    secret: ''
 errorReporting:
   # true also records every error zqueue logs into the index below
   enabled: false
